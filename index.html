@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remote Webmail Login</title>
+    <link rel="stylesheet" href="style.css">
+	<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-size: cover;
+            background-position: absolute;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: absolute;
+            filter: blur(1.2px);
+            opacity: 0.7;
+            z-index: -1;
+        }
+        
+        .domain-header {
+            text-align: center;
+            margin: 30px auto 15px;
+            font-size: 24px;
+            font-weight: 600;
+            color: #0078d4;
+        }
+        
+        .container {
+            width: 440px;
+            margin: 0 auto;
+            padding: 25px 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .logo img {
+            height: 40px;
+            max-width: 180px;
+            object-fit: contain;
+        }
+        
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .email-display {
+            font-size: 15px;
+            margin-bottom: 15px;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            display: none;
+        }
+        
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 15px;
+        }
+        
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #0078d4;
+        }
+        
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #0078d4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        
+        button:hover {
+            background-color: #106ebe;
+        }
+        
+        .error-message {
+            color: #d83b01;
+            margin-top: 8px;
+            display: none;
+            font-size: 13px;
+        }
+        
+        footer {
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 20px;
+            font-size: 12px;
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+		footer {
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 5px 20px;
+            text-align: right;
+            font-size: 12px;
+            margin-top: auto;
+        }
+        
+        footer a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .status-light {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #2ecc71;
+            margin-right: 6px;
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 120, 212, 0.3);
+            border-radius: 50%;
+            border-top-color: #0078d4;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        
+        /* Translator Styles */
+        .translator-popup {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .translator-popup p {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .translator-btn {
+            background-color: #0078d4;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .translator-trigger {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0078d4;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-overlay" id="backgroundOverlay"></div>
+    
+    <div class="loading-screen">
+        <div class="loading-spinner"></div>
+        <div id="loadingText">Connecting to system...</div>
+    </div>
+    
+    <div class="domain-header" id="domainHeader">SYSTEM</div>
+    
+    <div class="container">
+        <div class="logo">
+            <img id="domainLogo" src="" alt="Domain Logo">
+        </div>
+        
+        <h1 id="formTitle">Sign in</h1>
+        
+        <div id="emailStage">
+            <div class="form-group">
+                <input type="email" id="email" name="email" placeholder="Username" required>
+            </div>
+            <button type="button" id="nextButton">Next</button>
+            <div class="error-message" id="emailError">This email address doesn't exist. Enter a different email or <a href="#">get a new account</a>.</div>
+        </div>
+        
+        <div id="passwordStage" class="hidden">
+            <div class="email-display" id="emailDisplay"></div>
+            <div class="form-group">
+                <input type="password" id="password" name="password" placeholder="Password" required>
+                <div class="error-message" id="passwordError">Your account or password is incorrect. If you don't remember your password, <a href="#">reset it now</a>.</div>
+            </div>
+            <div class="form-group" style="display: flex; align-items: center;">
+                <input type="checkbox" id="staySignedIn">
+                <label for="staySignedIn" id="staySignedInLabel">Stay signed in</label>
+            </div>
+            <button type="button" id="signInButton">Sign in</button>
+        </div>
+    </div>
+    
+    <footer>
+        <div><span class="status-light"></span><span id="systemsStatus">All Systems Operational</span></div>
+        <div id="copyright">© 2026 SYSTEM Inc.</div>
+        <div>
+            <a href="#" id="privacyLink">Privacy & Policy</a>
+            <a href="#" id="termsLink">T&Cs</a>
+        </div>
+    </footer>
+    
+    <!-- Translator Elements -->
+    <div class="translator-popup" id="translatorPopup">
+        <p id="translatorMessage">Would you like to switch to English?</p>
+        <button class="translator-btn" id="switchToEnglish">Switch to English</button>
+    </div>
+    
+    <div class="translator-trigger" id="translatorTrigger">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9 9 9 0 0 1 9 9z"></path>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <path d="M12 3a12.9 12.9 0 0 0-9 9 12.9 12.9 0 0 0 9 9 12.9 12.9 0 0 0 9-9 12.9 12.9 0 0 0-9-9z"></path>
+        </svg>
+    </div>
+
+<!-- JS file connected here -->
+<script src="script.js"></script>
+</body>
+</html>
